@@ -6,7 +6,6 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Seeding database...');
 
-  // Create plans
   const plans = await Promise.all([
     prisma.plan.upsert({
       where: { name: 'Starter' },
@@ -15,7 +14,7 @@ async function main() {
         name: 'Starter',
         price: 999,
         durationDays: 30,
-        features: ['Access to gym floor', 'Locker access', '2 group classes/month'],
+        features: JSON.stringify(['Access to gym floor', 'Locker access', '2 group classes/month']),
       },
     }),
     prisma.plan.upsert({
@@ -25,7 +24,7 @@ async function main() {
         name: 'Pro',
         price: 1999,
         durationDays: 30,
-        features: ['Full gym access', 'Unlimited group classes', 'Personal trainer (1 session)', 'Nutrition guide'],
+        features: JSON.stringify(['Full gym access', 'Unlimited group classes', 'Personal trainer (1 session)', 'Nutrition guide']),
       },
     }),
     prisma.plan.upsert({
@@ -35,14 +34,13 @@ async function main() {
         name: 'Elite',
         price: 3499,
         durationDays: 30,
-        features: ['VIP gym access', 'Unlimited classes', '4 PT sessions/month', 'Diet consultation', 'Priority booking', 'Guest passes (2)'],
+        features: JSON.stringify(['VIP gym access', 'Unlimited classes', '4 PT sessions/month', 'Diet consultation', 'Priority booking', 'Guest passes (2)']),
       },
     }),
   ]);
 
   console.log(`Created ${plans.length} plans`);
 
-  // Create admin user
   const adminPassword = await bcrypt.hash('Admin@9to5', 12);
   const admin = await prisma.user.upsert({
     where: { email: 'admin@9to5gym.com' },

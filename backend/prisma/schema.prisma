@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -13,7 +13,7 @@ model User {
   password   String
   name       String
   phone      String?
-  role       Role     @default(MEMBER)
+  role       String   @default("MEMBER")
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -24,13 +24,13 @@ model User {
 }
 
 model Plan {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  price       Float
+  id           String   @id @default(cuid())
+  name         String   @unique
+  price        Float
   durationDays Int
-  features    Json
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  features     String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
 
   memberships Membership[]
 
@@ -38,14 +38,14 @@ model Plan {
 }
 
 model Membership {
-  id        String           @id @default(cuid())
-  userId    String           @unique
+  id        String   @id @default(cuid())
+  userId    String   @unique
   planId    String
-  status    MembershipStatus @default(ACTIVE)
-  startDate DateTime         @default(now())
+  status    String   @default("ACTIVE")
+  startDate DateTime @default(now())
   endDate   DateTime
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   plan Plan @relation(fields: [planId], references: [id])
@@ -65,15 +65,4 @@ model ContactMessage {
   user User? @relation(fields: [userId], references: [id])
 
   @@map("contact_messages")
-}
-
-enum Role {
-  MEMBER
-  ADMIN
-}
-
-enum MembershipStatus {
-  ACTIVE
-  EXPIRED
-  CANCELLED
 }

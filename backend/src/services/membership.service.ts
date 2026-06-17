@@ -1,7 +1,12 @@
 import prisma from '../config/database';
 
+function parsePlan(plan: { features: string; [key: string]: unknown }) {
+  return { ...plan, features: JSON.parse(plan.features) };
+}
+
 export async function getPlans() {
-  return prisma.plan.findMany({ where: { isActive: true }, orderBy: { price: 'asc' } });
+  const plans = await prisma.plan.findMany({ where: { isActive: true }, orderBy: { price: 'asc' } });
+  return plans.map(parsePlan);
 }
 
 export async function subscribe(userId: string, planId: string) {
@@ -12,26 +17,15 @@ export async function subscribe(userId: string, planId: string) {
   endDate.setDate(endDate.getDate() + plan.durationDays);
 
   const existing = await prisma.membership.findUnique({ where: { userId } });
-  if (existing) {
-    return prisma.membership.update({
-      where: { userId },
-      data: { planId, status: 'ACTIVE', startDate: new Date(), endDate },
-      include: { plan: true },
-    });
-  }
+  const membership = existing
+    ? await prisma.membership.update({ where: { userId }, data: { planId, status: 'ACTIVE', startDate: new Date(), endDate }, include: { plan: true } })
+    : await prisma.membership.create({ data: { userId, planId, endDate }, include: { plan: true } });
 
-  return prisma.membership.create({
-    data: { userId, planId, endDate },
-    include: { plan: true },
-  });
+  return { ...membership, plan: parsePlan(membership.plan) };
 }
 
 export async function getMyMembership(userId: string) {
-  const membership = await prisma.membership.findUnique({
-    where: { userId },
-    include: { plan: true },
-  });
-
+  const membership = await prisma.membership.findUnique({ where: { userId }, include: { plan: true } });
   if (!membership) return null;
 
   if (membership.endDate < new Date() && membership.status === 'ACTIVE') {
@@ -39,7 +33,7 @@ export async function getMyMembership(userId: string) {
     membership.status = 'EXPIRED';
   }
 
-  return membership;
+  return { ...membership, plan: parsePlan(membership.plan) };
 }
 
 export async function cancelMembership(userId: string) {

@@ -15,6 +15,11 @@ build/
 
 # Prisma
 backend/prisma/migrations/*.sql.bak
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+backend/prisma/prisma/dev.db
+**/*.db
+**/*.db-journal
 
 # OS
 .DS_Store
